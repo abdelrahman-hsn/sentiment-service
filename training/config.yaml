@@ -1,0 +1,135 @@
+# Sentiment Analysis Training Configuration
+
+model:
+  # Base models for ensemble
+  base_models:
+    - aubmindlab/bert-base-arabertv02
+    - CAMeL-Lab/bert-base-arabic-camelbert-mix
+    - UBC-NLP/MARBERT
+
+  # Number of sentiment classes (negative, neutral, positive)
+  num_labels: 3
+
+  # Maximum token length
+  max_length: 128
+
+  # Hidden dropout
+  hidden_dropout_prob: 0.1
+
+  # Attention dropout
+  attention_probs_dropout_prob: 0.1
+
+training:
+  # Number of training epochs
+  epochs: 2
+
+  # Batch size per device
+  batch_size: 4
+
+  # Gradient accumulation steps
+  gradient_accumulation_steps: 2
+
+  # Learning rate
+  learning_rate: 2e-5
+
+  # Weight decay
+  weight_decay: 0.01
+
+  # Warmup ratio
+  warmup_ratio: 0.1
+
+  # Max gradient norm for clipping
+  max_grad_norm: 1.0
+
+  # Evaluation strategy (steps or epoch)
+  eval_strategy: "epoch"
+
+  # Save strategy (steps or epoch)
+  save_strategy: "epoch"
+
+  # Early stopping patience (epochs)
+  early_stopping_patience: 3
+
+  # Mixed precision training
+  fp16: true
+
+data:
+  # Data split ratios
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+
+  # Enable data augmentation
+  augmentation: true
+
+  # Augmentation probability
+  aug_probability: 0.3
+
+  # Oversample minority classes
+  oversample: true
+
+  # Maximum samples per class (for balancing)
+  max_samples_per_class: null
+
+  # Shuffle training data
+  shuffle: true
+
+  # Random seed
+  seed: 42
+
+ensemble:
+  # Voting method (weighted, soft, hard)
+  voting: "weighted"
+
+  # Model weights for weighted voting [AraBERT, CAMeL-BERT, MARBERT]
+  weights: [0.4, 0.3, 0.3]
+
+  # Confidence threshold for active learning
+  confidence_threshold: 0.7
+
+datasets:
+  # Dataset sources to download
+  sources:
+    - name: "ASAD"
+      url: "https://kaggle.com/datasets/abdelrhman-osama/asad"
+      dialect: "mixed"
+      size: 100000
+
+    - name: "ASTD"
+      url: "https://github.com/mahmoudnabil/ASTD"
+      dialect: "egyptian"
+      size: 10000
+
+    - name: "ArSentD-LEV"
+      url: "https://huggingface.co/datasets/lince/ArSentD-LEV"
+      dialect: "levantine"
+      size: 4000
+
+    - name: "HARD"
+      url: "https://kaggle.com/datasets/abdelrahman-khames/hard"
+      dialect: "msa"
+      size: 93000
+
+output:
+  # Model checkpoints directory
+  checkpoint_dir: "models/checkpoints"
+
+  # Final ONNX model path
+  onnx_path: "models/sentiment_ensemble.onnx"
+
+  # Training logs
+  log_dir: "logs"
+
+  # Processed data directory
+  data_dir: "data/processed"
+
+logging:
+  # Logging level
+  level: "INFO"
+
+  # Log to TensorBoard
+  tensorboard: true
+
+  # Log to Weights & Biases (optional)
+  wandb: false
+  wandb_project: "arabic-sentiment"

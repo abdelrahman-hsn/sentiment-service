@@ -1,0 +1,5 @@
+venv
+data/
+models/
+app/__pycache__
+training/__pycache__
